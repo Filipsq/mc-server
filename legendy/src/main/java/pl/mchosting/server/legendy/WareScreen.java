@@ -161,10 +161,10 @@ final class WareScreen extends MenuScreen {
                                 + " następnego wejścia.")
                         .line("W Próbach Mistrzów nie działa i nic z niej nie ubywa.");
             case LUCK ->
-                about.line("Dwie najrzadsze postacie w każdym jajku. Dokładne szanse zobaczysz w oknie jajka.")
+                about.line("Epickie i rzadsze postacie w każdym jajku. Dokładne szanse zobaczysz w oknie jajka.")
                         .line("Jajko objęte gwarancją nic z niej nie zabiera. Na Tęczowe jajko nie działa.");
             case LUCK_TALISMAN ->
-                about.line("Dwie najrzadsze postacie w każdym jajku i broń epicka lub lepsza z bossów.")
+                about.line("Epickie i rzadsze postacie w każdym jajku i broń epicka lub lepsza z bossów.")
                         .line("Na Tęczowe jajko nie działa.");
             case STRENGTH_TALISMAN, POWER_TALISMAN -> about.line("Działa we wszystkich lochach i w Próbach Mistrzów.");
             case ARMOR_TALISMAN ->

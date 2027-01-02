@@ -298,9 +298,8 @@ final class Plaza {
      * The exhibit of the hatchery: the banner and the name of every region on the back wall (what a player sees from
      * afar), every egg model on its slot, one invisible click box per display column and a small golden plate under
      * every egg. All of it is static: spawned once when a player comes near and never touched again, nothing bobs or
-     * spins. The box reaches from the front of the display to above the upper egg, so the egg at the back can be
-     * clicked from the alley too; which of the two eggs the player meant is decided by the crosshair ({@link
-     * Hatchery#aimed}). There are no signs on the eggs: the description appears for the player who looks at one.
+     * spins. The box stands before the egg and is as tall, so it can be clicked from the alley; which egg the
+     * player meant is decided by the crosshair ({@link Hatchery#aimed}). There are no signs on the eggs: the description appears for the player who looks at one.
      */
     private void eggs(Expedition room) {
         for (var banner : HatcheryDecor.banners()) {
@@ -336,7 +335,7 @@ final class Plaza {
             showcase.add(eggAt(room, id), where -> floating(room, where, LegendMenu.shell(egg), EGG_SCALE)).plain =
                     LegendMenu.plainShell(egg);
         }
-        double middle = (HatcheryLayout.RADIUS[0] + HatcheryLayout.FRONT) / 2 + .45;
+        double middle = HatcheryLayout.FRONT + 1.35;
         for (int column = 0; column < HatcheryInfo.COLUMN_COUNT; column++) {
             int tag = column;
             double[] at = HatcheryLayout.point(middle, HatcheryLayout.angle(HatcheryInfo.column(column)[0]));

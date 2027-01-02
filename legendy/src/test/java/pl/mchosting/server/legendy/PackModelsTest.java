@@ -130,9 +130,9 @@ final class PackModelsTest {
                     model(CompanionItems.portrait(kind, id, stars).getKey(), "companion portrait");
         }
         for (int egg = 0; egg < HatcheryInfo.EGGS; egg++) {
-            model("legendy/egg" + egg, "egg");
-            model("legendy/big/egg" + egg, "egg on its pedestal");
-            model("legendy/daleko/egg" + egg, "egg seen from afar");
+            model("legendy/egg" + Atlas.look(egg), "egg");
+            model("legendy/big/egg" + Atlas.look(egg), "egg on its pedestal");
+            model("legendy/daleko/egg" + Atlas.look(egg), "egg seen from afar");
         }
         for (Ultimate ultimate : Ultimate.values())
             for (int stars : new int[] {Ultimate.STARS, Roster.MAX_STARS})

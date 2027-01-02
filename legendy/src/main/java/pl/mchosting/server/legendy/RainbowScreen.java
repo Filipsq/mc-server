@@ -37,7 +37,7 @@ final class RainbowScreen extends MenuScreen {
     static final NamespacedKey SHELL_MODEL = new NamespacedKey("mchosting", "legendy/skorupka");
     static final NamespacedKey CLOVER_MODEL = new NamespacedKey("mchosting", "legendy/koniczyna");
     static final NamespacedKey EGG_MODEL = new NamespacedKey("mchosting", "legendy/egg" + UltimateEgg.ID);
-    private static final NamespacedKey LARGE_EGG = new NamespacedKey("mchosting", "legendy/big/egg" + UltimateEgg.ID);
+    static final NamespacedKey LARGE_EGG = new NamespacedKey("mchosting", "legendy/big/egg" + UltimateEgg.ID);
 
     /** When the clover was clicked for the first time; 0 while the window does not ask. */
     private long asked;

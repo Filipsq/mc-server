@@ -49,7 +49,7 @@ final class SightTest {
         all.add("foe0", still).add("plaza/crystal", still).add("plaza/book_turn", still);
         for (var piece : Colosseum.SHOWPIECES) all.add("plaza/" + piece.model(), still);
         for (var prop : Colosseum.PROPS) all.add("plaza/" + prop.model(), still);
-        for (int egg = 0; egg < HatcheryInfo.EGGS; egg++) all.add("egg" + egg, still);
+        for (int egg = 0; egg < HatcheryInfo.EGGS; egg++) all.add("egg" + Atlas.look(egg), still);
         for (var banner : HatcheryDecor.banners()) banners.add("region/banner" + banner.region(), still);
         within(all, "a floating model", Plaza.AROUND, Plaza.REACH, Plaza.REACH);
         within(banners, "a banner", Plaza.AROUND, Plaza.BANNER, 0);

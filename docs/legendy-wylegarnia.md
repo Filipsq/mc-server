@@ -4,6 +4,23 @@ Brief Fiqa z 20.12.2026 21:44 PL (wątek „Przebudować Wylęgarnię i efekty w
 agentów pracujących naraz. Obowiązuje też `docs/legendy-przebudowa.md` (paleta, okna `Screen`, czcionki)
 i `CLAUDE.md`. Kod i komentarze po angielsku, teksty dla graczy po polsku.
 
+## Od 2.01.2027: 50 dużych jajek zamiast 100
+
+Uwaga Fiqa: loch odblokowywał dwa jajka, więc tańszego nie opłacało się otwierać. Ta część jest ważniejsza niż
+opisy niżej, które mówią o 100 jajkach.
+
+- `Atlas`: 50 jajek, `id / 5` = region, `id % 5` = numer w regionie, jajko `id` otwiera loch `id`
+  (`id <= roster.unlocked`). Cena `50 + 30 * id`, nagroda za komplet `10 * cena`, raz (`Roster.prized`).
+- W jajku jest 7 pomocników, ostatni to gwiazda (`Atlas.star`), której nie ma w żadnym innym jajku. Lista:
+  [legendy-zestawienie.md](legendy-zestawienie.md).
+- Wygląd: `Atlas.look(id) = 2 * id + 1`, czyli bogatsze jajko z dawnej pary. W paczce zostają modele wszystkich 100,
+  a numer w paczce i w `kolory.properties` to zawsze `look`, nie `id`.
+- Plac: jeden rząd na promieniu 48,6, jajko 1,7 × 1,35 bloku na drugim stopniu. Jedno pole `Interaction` na jajko.
+  Nowy układ klocków to nowy świat `legendy_koloseum_v14`.
+- Zapis `Roster`: format 7. Ze starszych zostaje wszystko; licznik gwarancji pary to większy z dwóch. `last_egg`
+  zapisuje nowe jajka jako `101 + id`, a wartości 1–100 czyta jako stary numer. Starsza wersja pluginu nie przeczyta
+  formatu 7 (odmówi wejścia i nie ruszy zapisu), więc cofnięcie wersji wymaga dołożenia jej tego odczytu.
+
 ## Baza i gałęzie
 
 - Baza: `claude/project-thread-q70px7` (stoi na `claude/project-thread-5jrz38` @ 191454e0, czyli PR 224).

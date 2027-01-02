@@ -82,9 +82,9 @@ final class MenuLogicTest {
 
     @Test
     void eggChancesMatchTheHatchAndFitUnderTheirSlot() {
-        for (int egg = 0; egg < 100; egg++) {
+        for (int egg = 0; egg < Atlas.EGGS; egg++) {
             double sum = 0;
-            for (int i = 0; i < 5; i++) {
+            for (int i = 0; i < Atlas.RESULTS; i++) {
                 double chance = EggScreen.chance(egg, i, 0, 4);
                 sum += chance;
                 String text = EggScreen.percent(chance);

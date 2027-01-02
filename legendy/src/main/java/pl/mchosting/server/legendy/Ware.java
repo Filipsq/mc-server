@@ -11,7 +11,13 @@ import java.util.List;
 enum Ware {
     STRENGTH("sila", Kind.POTION, "Mikstura siły", "Twoja broń bije mocniej", 3, .2),
     POWER("moc", Kind.POTION, "Mikstura mocy", "Twoi pomocnicy biją mocniej", 3, .2),
-    LUCK("szczescie", Kind.POTION, "Mikstura szczęścia", "Większa szansa na dwie najrzadsze postacie z jajka", 10, .5),
+    LUCK(
+            "szczescie",
+            Kind.POTION,
+            "Mikstura szczęścia",
+            "Większa szansa na epickie i rzadsze postacie z jajka",
+            10,
+            .5),
     WEALTH("bogactwo", Kind.POTION, "Mikstura bogactwa", "Więcej kryształów z wypraw", 3, .5),
     STRENGTH_TALISMAN(
             "talizman_sily", Kind.TALISMAN, "Talizman siły", "Twoja broń bije mocniej", 0, .05, .08, .11, .13, .15),

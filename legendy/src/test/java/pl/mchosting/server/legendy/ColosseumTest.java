@@ -344,7 +344,7 @@ final class ColosseumTest {
         for (int id = 0; id < ARC.eggs(); id++) {
             HatcheryLayout.Slot slot = ARC.slot(id);
             String under = blockAt(slot.x(), world(HatcheryLayout.BASE[slot.tier()] - .25), slot.z());
-            assertEquals(slot.tier() == 0 ? "smooth_stone_slab" : "smooth_stone", base(under), "step of egg " + id);
+            assertEquals("smooth_stone", base(under), "step of egg " + id);
             assertEquals(
                     HatcheryLayout.BASE[slot.tier()] + HatcheryLayout.PLATE, slot.y(), "egg " + id + " on its step");
             // The whole shell is in the open: no step, wall or decoration cuts into it.
@@ -419,7 +419,7 @@ final class ColosseumTest {
         assertEquals(ARC.eggs(), HatcheryDecor.plates().size());
         assertEquals(HatcheryLayout.REGIONS, HatcheryDecor.COLOR.length);
         assertEquals("#4CAF50", HatcheryDecor.hex(0));
-        double eggTop = HatcheryLayout.BASE[1] + HatcheryLayout.PLATE + EGG_H;
+        double eggTop = HatcheryLayout.BASE[0] + HatcheryLayout.PLATE + EGG_H;
         for (var banner : banners) {
             assertEquals("mchosting:legendy/region/banner" + banner.region(), banner.model());
             assertTrue(banner.bottom() > eggTop + .5, "banner " + banner.region() + " hangs over the eggs");
@@ -512,7 +512,7 @@ final class ColosseumTest {
     }
 
     @Test
-    void bothEggsOfAColumnAreInFullSightFromTheAlleyInFrontOfThem() {
+    void everyEggIsInFullSightFromTheAlleyInFrontOfIt() {
         for (int id = 0; id < ARC.eggs(); id++) {
             Spot stand = HatcheryLayout.stand(id);
             for (int tier = 0; tier < HatcheryLayout.TIERS; tier++) {
@@ -535,19 +535,17 @@ final class ColosseumTest {
     }
 
     /**
-     * From far away the back row shows over the front row: every upper egg is seen whole from the middle of the
-     * square and from the spawn, where all of them also fit in the first view (70° field of view, 16:9). The front
-     * row is left out here: the quick stations at radius 37 may stand in front of it from that far.
+     * From far away: every egg is seen from the middle of the square and from the spawn, where all of them also fit in
+     * the first view (70° field of view, 16:9).
      */
     @Test
-    void theBackRowIsInSightFromTheMiddleOfTheSquareAndTheSpawn() {
+    void theEggsAreInSightFromTheMiddleOfTheSquareAndTheSpawn() {
         double fov = 70, aspect = 16 / 9.0;
         double halfWide = Math.toDegrees(Math.atan(Math.tan(Math.toRadians(fov / 2)) * aspect));
         for (Stand stand : new Stand[] {Stand.CENTER, Stand.SPAWN}) {
             Spot spot = spot(stand);
             double[] eye = eye(spot);
             for (int id = 0; id < ARC.eggs(); id++) {
-                if (ARC.tier(id) == 0) continue;
                 int[] seen = seen(spot, id);
                 assertTrue(seen[0] >= 8 && seen[1] == 3, stand + " sees egg " + id + ": " + seen[0] + "/9");
                 if (stand != Stand.SPAWN) continue;

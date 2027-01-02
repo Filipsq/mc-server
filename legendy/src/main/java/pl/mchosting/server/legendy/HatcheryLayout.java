@@ -5,9 +5,9 @@ import pl.mchosting.server.legendy.Colosseum.Spot;
 
 /**
  * The hatchery of the 2026-12 rebuild: one continuous, low display along the northern inner arc of the Colosseum. Ten
- * regions follow each other from west (left, seen from the rose looking north) to east; a region shows its eggs in
- * columns of two, the lower egg in front and the higher one right behind it, so a player walking east along the flat
- * alley passes the eggs in the order of their numbers. A column holds the two eggs one dungeon unlocks.
+ * regions follow each other from west (left, seen from the rose looking north) to east; a region shows its eggs side
+ * by side in one row, so a player walking east along the flat alley passes them in the order of their numbers. Every
+ * dungeon unlocks one egg (Fiq 2027-01-02: half as many eggs, larger, with more companions in each).
  *
  * <p>Pure numbers, no Bukkit. Coordinates are local to the lobby centre: the rose's middle is (0, 0), -z is north,
  * heights are blocks above the paving's top (where a player's feet stand on the square).
@@ -17,11 +17,11 @@ import pl.mchosting.server.legendy.Colosseum.Spot;
  * stretch of the arc as wide as its columns and no egg is left out.
  */
 final class HatcheryLayout {
-    /** Eggs of one region and eggs in all; the layout follows {@link Atlas}, not a fixed 100. */
-    static final int PER_REGION = Atlas.SIGILS.length, REGIONS = Atlas.REGIONS.length, EGGS = REGIONS * PER_REGION;
-    /** Eggs of one column: bottom (front) and top (back). */
-    static final int TIERS = 2;
-    /** Columns of a region; an odd count leaves the last column with a single egg. */
+    /** Eggs of one region and eggs in all; the layout follows {@link Atlas}, not a fixed number. */
+    static final int PER_REGION = Atlas.PER_REGION, REGIONS = Atlas.REGIONS.length, EGGS = Atlas.EGGS;
+    /** Eggs of one column. */
+    static final int TIERS = 1;
+    /** Columns of a region. */
     static final int COLUMNS = (PER_REGION + TIERS - 1) / TIERS;
     /**
      * The display spans this angle on both sides of north. Fiq asked for about 60°; 58° is the sector the ring wall
@@ -29,26 +29,26 @@ final class HatcheryLayout {
      * the keepers of the training yard and the herb garden.
      */
     static final double HALF_SPAN = Colosseum.SECTOR;
-    /**
-     * Distance of the two rows of eggs from the rose's middle. Two blocks apart: with less, the curved steps (built of
-     * whole blocks) would cut into the back of the front eggs or leave back eggs hanging over the edge.
-     */
-    static final double[] RADIUS = {47, 49};
-    /** Height of the top of the two display steps: a slab, and two blocks. */
-    static final double[] BASE = {.5, 2};
+    /** Distance of the row of eggs from the rose's middle, for every tier. */
+    static final double[] RADIUS = {48.6};
+    /** Height of the top of the step the eggs stand on, for every tier. */
+    static final double[] BASE = {1};
     /** Thickness of the small flat plate under an egg; the egg's foot stands on it. */
     static final double PLATE = .0625;
     /** Front edge of the lower step; the alley in front of it is flat and free of anything. */
     static final double FRONT = 46;
     /** Free, flat walking space in front of the display. */
     static final double ALLEY = 6;
-    /** How tall and wide an egg model is drawn, in blocks. */
-    static final double EGG_HEIGHT = 1.2, EGG_WIDTH = .95;
+    /**
+     * How tall and wide an egg model is drawn, in blocks. Taller than this, the horns and wings of neighbours would run
+     * into each other: the row has just under two blocks for every egg.
+     */
+    static final double EGG_HEIGHT = 1.7, EGG_WIDTH = 1.35;
     /** Pixels of an egg model: its shell is this tall and stands this far above the bottom of its 16-pixel cube. */
     static final int MODEL_PIXELS = 14, MODEL_FOOT = 1;
     /**
-     * How many times an egg model is enlarged so that its shell is {@link #EGG_HEIGHT} tall. The one scale of every
-     * egg in the world: the exhibit, the outlines and the copy of the hatch animation.
+     * How many times an egg model is enlarged so that its shell is {@link #EGG_HEIGHT} tall. The scale of the
+     * exhibit and of the outlines.
      */
     static final float MODEL_SCALE = (float) (EGG_HEIGHT * 16 / MODEL_PIXELS);
     /**
@@ -59,10 +59,7 @@ final class HatcheryLayout {
     static final double MODEL_ORIGIN = MODEL_SCALE * (8 - MODEL_FOOT) / 16.0;
     /** A player opens and reads eggs from this far in front of the lower step. */
     static final double STAND_BACK = 1;
-    /**
-     * Reach that covers both eggs of a column from {@link #stand(int)}, for {@link #lookedAt}. The upper egg's middle
-     * is 4.1 blocks from the eye, further than the game's own reach for entities (3 blocks).
-     */
+    /** Reach that covers an egg from {@link #stand(int)}, for {@link #lookedAt}: further than the game's own (3 blocks). */
     static final double REACH = 4.5;
     /** Height of a player's eyes above the feet. */
     static final double EYE = 1.62;
@@ -72,7 +69,7 @@ final class HatcheryLayout {
 
     /**
      * The display for a given number of eggs in every region: which column and tier an egg stands in and where. Eggs
-     * are numbered region after region; inside a region the lower egg of a column comes first.
+     * are numbered region after region; inside a region the front egg of a column comes first.
      */
     static final class Arc {
         private final int[] first, columns, before;
@@ -191,7 +188,7 @@ final class HatcheryLayout {
             double rx = EGG_WIDTH / 2 + GRACE, ry = EGG_HEIGHT / 2 + GRACE;
             double far = (reach + rx) * (reach + rx);
             for (Slot s : slots) {
-                // Only eggs within reach can be hit; the rest of the hundred costs two multiplications each.
+                // Only eggs within reach can be hit; the rest of them costs two multiplications each.
                 if ((ex - s.x) * (ex - s.x) + (ez - s.z) * (ez - s.z) > far) continue;
                 // Scale the space so the egg becomes a unit sphere, then solve the usual quadratic.
                 double ox = (ex - s.x) / rx, oy = (ey - s.y - EGG_HEIGHT / 2) / ry, oz = (ez - s.z) / rx;
@@ -240,7 +237,7 @@ final class HatcheryLayout {
         return ARC.column(egg);
     }
 
-    /** 0 = lower, front egg (odd numbers 1, 3, ...); 1 = upper egg behind it. */
+    /** The row an egg stands in; there is only one. */
     static int tier(int egg) {
         return ARC.tier(egg);
     }
@@ -278,14 +275,14 @@ final class HatcheryLayout {
 
     /** Where a player lands for a whole region: further back in the alley, looking at the region's middle. */
     static Spot stand(double regionMiddle) {
-        double[] at = point(FRONT - ALLEY + 1, regionMiddle), to = point(RADIUS[1], regionMiddle);
-        return Colosseum.look(at[0], 0, at[1], to[0], BASE[1] + EGG_HEIGHT / 2, to[1]);
+        double[] at = point(FRONT - ALLEY + 1, regionMiddle), to = point(RADIUS[TIERS - 1], regionMiddle);
+        return Colosseum.look(at[0], 0, at[1], to[0], BASE[TIERS - 1] + EGG_HEIGHT / 2, to[1]);
     }
 
     /** The region whose stretch of the alley a point lies in, or -1 outside the hatchery. */
     static int regionAt(double x, double z) {
         double d = Math.hypot(x, z);
-        if (z >= 0 || d < FRONT - ALLEY - 2 || d > RADIUS[1] + 3) return -1;
+        if (z >= 0 || d < FRONT - ALLEY - 2 || d > RADIUS[TIERS - 1] + 3) return -1;
         return ARC.regionAt(Math.atan2(x, -z));
     }
 

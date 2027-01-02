@@ -3892,7 +3892,7 @@
       "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_small_0.png",
       "height": 6,
-      "ascent": -45,
+      "ascent": -40,
       "chars": [
         ""
       ]
@@ -4192,6 +4192,24 @@
       "ascent": -96,
       "chars": [
         "讠"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_egg_full.png",
+      "height": 14,
+      "ascent": -96,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_egg_full_p1.png",
+      "height": 14,
+      "ascent": -96,
+      "chars": [
+        "螐"
       ]
     },
     {

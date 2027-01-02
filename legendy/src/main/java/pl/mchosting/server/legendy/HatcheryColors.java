@@ -17,7 +17,7 @@ import java.util.logging.Logger;
  */
 final class HatcheryColors {
     static final String RESOURCE = "/jajka/kolory.properties";
-    private static final int[][] LOADED = new int[HatcheryInfo.EGGS][];
+    private static final int[][] LOADED = new int[UltimateEgg.ID][];
 
     /** Reads the colours file from the plugin jar; call once when the plugin starts. */
     static void load() {
@@ -53,7 +53,7 @@ final class HatcheryColors {
 
     /** The shard colours of an egg: its own, else three shades of its region's colour. */
     static int[] of(int egg) {
-        int[] own = egg >= 0 && egg < LOADED.length ? LOADED[egg] : null;
+        int[] own = egg >= 0 && egg < HatcheryInfo.EGGS ? LOADED[Atlas.look(egg)] : null;
         return own != null ? own.clone() : shades(HatcheryInfo.REGION_COLOR[HatcheryLayout.region(egg)]);
     }
 

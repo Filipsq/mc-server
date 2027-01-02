@@ -86,7 +86,7 @@ final class HomeScreen extends MenuScreen {
                 HATCHERY,
                 item(Material.TURTLE_EGG)
                         .name(SUCCESS + "Wylęgarnia")
-                        .line("100 jajek: szanse, gwarancja i wyklucie.")
+                        .line("50 jajek: szanse, gwarancja i wyklucie.")
                         .action("LPM", "przeglądaj jajka")
                         .hidden(player)
                         .build(),

@@ -32,7 +32,7 @@ final class HatcheryDecor {
 
     static final float NAME_SCALE = 3;
     /** Side and thickness of the plate under an egg. */
-    static final float PLATE_SIDE = .8f, PLATE_HEIGHT = (float) HatcheryLayout.PLATE;
+    static final float PLATE_SIDE = 1.1f, PLATE_HEIGHT = (float) HatcheryLayout.PLATE;
     /** Block the plates are drawn from (a block display squeezed flat). */
     static final String PLATE_BLOCK = "gold_block";
 

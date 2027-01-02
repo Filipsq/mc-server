@@ -147,6 +147,9 @@ final class HatchAnimation {
         return eye.clone().add(forward.multiply(distance)).add(0, -.2, 0);
     }
 
+    /** The copy of the egg before the player's eyes is smaller than the exhibit: its shell is 1.2 blocks tall. */
+    private static final float SCALE = (float) (1.2 * 16 / HatcheryLayout.MODEL_PIXELS);
+
     private static Plugin plugin() {
         return JavaPlugin.getProvidingPlugin(HatchAnimation.class);
     }
@@ -155,7 +158,7 @@ final class HatchAnimation {
         return new Transformation(
                 new Vector3f(0, (float) pose.lift(), 0),
                 new Quaternionf().rotateZ((float) pose.roll()),
-                new Vector3f((float) (Plaza.EGG_SCALE * size * pose.scale())),
+                new Vector3f((float) (SCALE * size * pose.scale())),
                 new Quaternionf());
     }
 
@@ -262,7 +265,7 @@ final class HatchAnimation {
 
     private Transformation crackPose(Pull pull, int k, Pose pose) {
         float roll = pose == null ? 0 : (float) pose.roll(), lift = pose == null ? 0 : (float) pose.lift();
-        float reach = Plaza.EGG_SCALE * pull.size;
+        float reach = SCALE * pull.size;
         Vector3f offset = new Vector3f(CRACKS[k][0] * reach, CRACKS[k][1] * reach, 0).rotateZ(roll);
         // In front of the shell (towards the viewer), leaning with it.
         return new Transformation(
@@ -298,7 +301,7 @@ final class HatchAnimation {
         Location middle = pull.at.clone().add(0, HatchTimeline.LIFT, 0);
         player.spawnParticle(Particle.FLASH, middle, 1, 0, 0, 0, 0, regionColor);
         int count = 4 + 2 * quality;
-        float reach = Plaza.EGG_SCALE * pull.size;
+        float reach = SCALE * pull.size;
         List<Transformation> targets = new ArrayList<>();
         for (int k = 0; k < count; k++) {
             double angle = 2 * Math.PI * k / count + pull.hero * .7, spread = .22 * reach;
@@ -340,10 +343,8 @@ final class HatchAnimation {
         pull.shards.forEach(Entity::remove);
         pull.shards.clear();
         int rank = Roster.rank(pull.hero);
-        // Five results per egg: the place in the egg's pool is the tier of the reveal (0 common .. 4 rarest).
-        int tier = 0;
-        int[] pool = Atlas.pool(egg);
-        for (int i = 0; i < pool.length; i++) if (pool[i] == pull.hero) tier = i;
+        // The tier of the reveal: 0 common .. 4 legendary and rarer.
+        int tier = Math.min(4, rank);
         Color color = Color.fromRGB(RARITY[rank]);
         Location middle = pull.at.clone().add(0, pose.lift(), 0);
         ItemDisplay model = pull.model;

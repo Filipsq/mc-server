@@ -9,14 +9,15 @@ import org.bukkit.entity.Player;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.MenuArt.Align;
 
-/** Wylęgarnia: the ten eggs of one region on two painted shelves; a click opens the egg window. */
+/** Wylęgarnia: the five eggs of one region and the rainbow egg, each on a painted card; a click opens the egg window. */
 final class HatcheryScreen extends MenuScreen {
-    static final int[] EGGS = {11, 12, 13, 14, 15, 29, 30, 31, 32, 33};
-    /** The number and the price under an egg belong to it as well: a row below its slot. */
-    private static final int LABEL = 9;
+    /** First slot of the upper row of every card; a card is three slots wide and two rows high. */
+    static final int[] CARDS = {9, 12, 15, 27, 30};
+    /** From a card's first slot to the one whose item is drawn large over the card's left two thirds. */
+    static final int ART = 10;
 
     static final int[] GO = {48, 49, 50};
-    static final int RAINBOW = 7, SIGIL = 8;
+    static final int RAINBOW = 33, SIGIL = 8;
     /** Shown instead of a region's symbol to a player without the resource pack. */
     private static final Material[] FALLBACK = {
         Material.OAK_SAPLING,
@@ -55,24 +56,26 @@ final class HatcheryScreen extends MenuScreen {
     @Override
     Component title() {
         var title = new MenuArt.Title(MenuArt.HATCHERY);
-        for (int i = 0; i < EGGS.length; i++) {
-            int egg = region * 10 + i;
+        for (int i = 0; i < CARDS.length; i++) {
+            int egg = region * HatcheryInfo.PER_REGION + i;
             var info = HatcheryInfo.of(egg, member.roster, member.satchel);
-            int x = 16 + EGGS[i] % 9 * 18;
+            int right = 7 + (CARDS[i] % 9 + 3) * 18 - 4;
+            int[] lines = i < 3 ? MenuArt.SMALL_CARD_TOP : MenuArt.SMALL_CARD_BOTTOM;
+            title.small(String.valueOf(egg + 1), lines[0], right, Align.RIGHT, info.unlocked() ? "#F1F5FF" : "#9AA8C4");
+            int found = member.roster.found(egg);
             title.small(
-                    String.valueOf(egg + 1),
-                    i < 5 ? MenuArt.SMALL_SHELF_TOP : MenuArt.SMALL_SHELF_BOTTOM,
-                    x,
-                    Align.CENTER,
-                    info.unlocked() ? "#F1F5FF" : "#9AA8C4");
+                    found + "/" + Atlas.RESULTS,
+                    lines[1],
+                    right,
+                    Align.RIGHT,
+                    found == Atlas.RESULTS ? "#64E99B" : info.unlocked() ? "#F6C453" : "#9AA8C4");
             // The price: green when one egg can be opened now, red when crystals are missing, grey while locked.
             title.small(
                     String.valueOf(info.cost()),
-                    i < 5 ? MenuArt.SMALL_PRICE_TOP : MenuArt.SMALL_PRICE_BOTTOM,
-                    x,
-                    Align.CENTER,
+                    lines[2],
+                    right,
+                    Align.RIGHT,
                     !info.unlocked() ? "#9AA8C4" : info.missing() > 0 ? "#FF6464" : "#64E99B");
-            if (found(egg) == Atlas.pool(egg).length) title.tick(EGGS[i]);
         }
         // The region alone: with "Wylęgarnia • " before it, most of them ran past the frame.
         title.label(LegendStyle.text("<#F1F5FF>" + Atlas.REGIONS[region]), 40);
@@ -82,35 +85,40 @@ final class HatcheryScreen extends MenuScreen {
     @Override
     void fill() {
         Roster r = member.roster;
-        for (int i = 0; i < EGGS.length; i++) {
-            int egg = region * 10 + i;
+        for (int i = 0; i < CARDS.length; i++) {
+            int egg = region * HatcheryInfo.PER_REGION + i;
             var info = HatcheryInfo.of(egg, member.roster, member.satchel);
-            int owned = found(egg), all = Atlas.pool(egg).length;
+            int owned = r.found(egg), all = Atlas.RESULTS, star = Atlas.star(egg);
             var item = item(info.unlocked() ? Material.TURTLE_EGG : Material.GRAY_DYE)
                     .name((info.unlocked() ? GOLD : MUTED) + Atlas.egg(egg))
                     .line("Cena: " + TURQUOISE + "◆ " + info.cost())
-                    .line("Odkryte postacie: " + TEXT + owned + "/" + all + (owned == all ? SUCCESS + " ✓" : ""));
+                    .line("Odkryte postacie: " + TEXT + owned + "/" + all + (owned == all ? SUCCESS + " ✓" : ""))
+                    .line(GOLD + "★ " + Roster.NAMES[star] + MUTED + " • tylko tutaj");
             if (info.unlocked()) {
                 if (info.free() > 0) item.line(SUCCESS + "Masz za darmo: " + UltimateEgg.eggs(info.free()));
                 if (info.missing() > 0) item.line(WARNING + HatcheryInfo.missing(info.missing()));
                 item.action("LPM", "szanse i wyklucie");
             } else item.line(ERROR + "🔒 " + info.requirement()).action("LPM", "zobacz szanse");
-            if (info.unlocked()) item.model(new NamespacedKey("mchosting", "legendy/egg" + egg));
-            else item.model(player, "menu", "egg_locked");
-            large(new int[] {EGGS[i], EGGS[i] + LABEL}, EGGS[i], item, () -> menus.egg(member, egg, false));
+            // A locked egg is shown as well, so that everybody sees what the next dungeons open; its numbers are grey.
+            item.model(new NamespacedKey(
+                    "mchosting",
+                    player.hasResourcePack() ? "legendy/big/egg" + Atlas.look(egg) : "legendy/egg" + Atlas.look(egg)));
+            large(rect(CARDS[i], CARDS[i] + 11), CARDS[i] + ART, item, () -> menus.egg(member, egg, false));
         }
-        put(
-                RAINBOW,
+        large(
+                rect(RAINBOW, RAINBOW + 11),
+                RAINBOW + ART,
                 RainbowScreen.button(member)
-                        .action("LPM", "otwórz okno tego jajka")
-                        .build(),
+                        .model(player.hasResourcePack() ? RainbowScreen.LARGE_EGG : RainbowScreen.EGG_MODEL)
+                        .action("LPM", "otwórz okno tego jajka"),
                 () -> menus.rainbow(member));
         put(
                 SIGIL,
                 sigil(player, region)
                         .name(GOLD + Atlas.REGIONS[region])
                         .line("Region " + (region + 1) + " z " + Atlas.REGIONS.length)
-                        .line("Jajka " + (region * 10 + 1) + "–" + (region * 10 + 10))
+                        .line("Jajka " + (region * HatcheryInfo.PER_REGION + 1) + "–"
+                                + (region + 1) * HatcheryInfo.PER_REGION)
                         .build(),
                 (Runnable) null);
         area(
@@ -130,13 +138,6 @@ final class HatcheryScreen extends MenuScreen {
         if (region < 9) put(LegendStyle.NEXT, LegendStyle.page(player, true, region, 10), () -> turn(1));
         back("menu Legend", () -> menus.home(member));
         close();
-    }
-
-    /** How many of the companions of {@code egg} the player has. */
-    private int found(int egg) {
-        int owned = 0;
-        for (int id : Atlas.pool(egg)) if (member.roster.owns(id)) owned++;
-        return owned;
     }
 
     private void turn(int step) {

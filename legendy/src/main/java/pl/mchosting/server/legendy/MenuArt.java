@@ -30,17 +30,18 @@ final class MenuArt {
     static final int RIGHT = 176 - 11;
 
     // Digit lines (index into LINES of the Python side).
-    static final int PILL_TOP = 0, PILL_BOTTOM = 1, ODDS = 3, PEDESTAL = 4, ROW4 = 5, ROW5 = 6;
+    static final int PILL_TOP = 0, PILL_BOTTOM = 1, ODDS = 3, PEDESTAL = 4, ROW4 = 5, ROW5 = 6, TITLE = 12;
     /** Top of the digits of every line, in GUI pixels (LINES of the Python side). */
     static final int[] LINE_Y = {9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6};
     // Small digit lines (SMALL_LINES). SMALL_ROW + r: the lower half of row r (1..4).
-    static final int SMALL_GUARANTEE = 1, SMALL_SHELF_TOP = 2, SMALL_SHELF_BOTTOM = 3, SMALL_ROW = 3;
-    static final int SMALL_PRICE_TOP = 8, SMALL_PRICE_BOTTOM = 9, SMALL_ROW5 = 10;
+    static final int SMALL_GUARANTEE = 1, SMALL_SHELF_BOTTOM = 3, SMALL_ROW = 3, SMALL_ROW5 = 10;
+    /** The three numbers on a card of the hatchery list, in its upper and its lower row. */
+    static final int[] SMALL_CARD_TOP = {4, 0, 5}, SMALL_CARD_BOTTOM = {6, 11, 7};
     /** The upper of the two prices of a talisman. */
     static final int SMALL_STEP = 11;
 
     /** Top of the small digits of every line (SMALL_LINES of the Python side). */
-    static final int[] SMALL_Y = {58, 75, 57, 93, 44, 62, 80, 98, 64, 100, 116, 89};
+    static final int[] SMALL_Y = {53, 75, 57, 93, 44, 62, 80, 98, 64, 100, 116, 89};
 
     static final String CHARSET = "0123456789/%.:+-x◆s";
     private static final int DIGITS = 0xE300, SMALL = 0xE100, STRIDE = 0x13;
@@ -49,8 +50,12 @@ final class MenuArt {
     static final char LOCK = '\uE2FF';
     static final char PIP = '\uE2FB', PIP_GOLD = '\uE2FA';
     static final int LOCK_WIDTH = 12, PIP_WIDTH = 9;
-    // Egg window: the name of region r is REGION_NAME + r; one of three status strips in the bottom row.
-    static final char REGION_NAME = '\uE2DC', EGG_NEED = '\uE2E6', EGG_SHORT = '\uE2E7', EGG_READY = '\uE2E8';
+    // Egg window: the name of region r is REGION_NAME + r; one of four status strips in the bottom row.
+    static final char REGION_NAME = '\uE2DC',
+            EGG_NEED = '\uE2E6',
+            EGG_SHORT = '\uE2E7',
+            EGG_READY = '\uE2E8',
+            EGG_FULL = '\uE1E4';
     static final int REGION_NAME_WIDTH = 62, EGG_STATUS_WIDTH = 122;
     // Buttons that light up when they can be used; the painted window shows them grey.
     static final char HATCH_1 = '\uE2E9', HATCH_4 = '\uE2EA', HATCH_10 = '\uE2EB', AGAIN = '\uE2EC';
