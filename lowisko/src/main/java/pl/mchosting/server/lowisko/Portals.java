@@ -53,11 +53,11 @@ final class Portals implements Part {
     /** Half of the opening, in blocks. */
     private static final double HALF = 2;
 
-    /** On the head of the pier, at the end of its southern arm: one sees it from the whole pier. */
-    static final Portal PIER = new Portal(Way.SETTLEMENT, new Doorway(-36.5, 8.1, -135, HALF));
+    /** In the middle of the head of the pier: whoever comes along the pier walks straight into it. */
+    static final Portal PIER = new Portal(Way.SETTLEMENT, new Doorway(-39, 0.5, -90, HALF));
 
     /** Where somebody comes out who goes back to the port: right before it, on the planks that lead to the sellers. */
-    static final Paths.Point PLANKS = new Paths.Point(-35.5, 2);
+    static final Paths.Point PLANKS = new Paths.Point(-32.5, 0.5);
 
     /** From the middle of a settlement to its two portals, between the fountain and whoever comes to the market. */
     private static final double SIDE = 9;

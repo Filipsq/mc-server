@@ -20,9 +20,11 @@ import org.bukkit.persistence.PersistentDataType;
 final class Refit implements Part {
 
     /** One more for every change of the port. */
-    private static final int LOOK = 1;
+    private static final int LOOK = 2;
 
-    /** The chunks with the sellers, the square and the near half of the pier. */
+    /** The chunks with the sellers and the square, and to the west the whole pier. */
+    static final int WEST = -3;
+
     static final int FIRST = -1;
 
     static final int LAST = 1;
@@ -41,7 +43,7 @@ final class Refit implements Part {
 
     @Override
     public void open(World world) {
-        List<CompletableFuture<Chunk>> coming = IntStream.rangeClosed(FIRST, LAST)
+        List<CompletableFuture<Chunk>> coming = IntStream.rangeClosed(WEST, LAST)
                 .boxed()
                 .flatMap(x -> IntStream.rangeClosed(FIRST, LAST).mapToObj(z -> world.getChunkAtAsync(x, z)))
                 .toList();

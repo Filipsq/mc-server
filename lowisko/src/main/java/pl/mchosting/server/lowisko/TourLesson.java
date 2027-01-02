@@ -28,9 +28,6 @@ final class TourLesson extends Lesson {
     /** From the middle of somebody behind a counter to where one stands before it. */
     static final double BEFORE = 3.3;
 
-    /** The big arrow hangs before the roof of a stall and not under it. */
-    private static final double OVER = 67.8;
-
     /** From the sellers of the port along the pier, past the place where the boats lie, to the portal at its head. */
     private static final List<Vector> TO_PORTAL = toPortal();
 
@@ -380,7 +377,7 @@ final class TourLesson extends Lesson {
             case PLOT -> plot().ifPresent(plot -> arrows.over(spot(plot, POST).add(0, 4.8, 0)));
             case GLASS -> plot().ifPresent(plot -> arrows.over(spot(plot, GLASS).add(0, 3.4, 0)));
             case RYBAK, WEDKARZ, SZKUTNIK, KRONIKARZ, BOSMAN, KARCZMARZ ->
-                person(goal.role).ifPresent(stand -> arrows.over(at(stand.x(), OVER, stand.z() + BEFORE)));
+                person(goal.role).ifPresent(stand -> arrows.over(Signs.above(game, stand)));
             case HERE, BOAT, SEA -> {}
         }
     }
@@ -484,7 +481,7 @@ final class TourLesson extends Lesson {
             bar.say(LessonBar.STEPS + 1, "Łów dalej i zbieraj na łódkę");
             return done < LAST;
         }
-        arrows.over(at(SHIPWRIGHT.x(), OVER, SHIPWRIGHT.z()));
+        arrows.over(Signs.above(game, SHIPWRIGHT));
         Location there = at(SHIPWRIGHT.x(), GROUND, SHIPWRIGHT.z());
         bar.say(
                 LessonBar.STEPS + 1,

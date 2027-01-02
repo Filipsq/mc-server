@@ -35,11 +35,17 @@ final class Keepsakes implements Part, Listener {
     /** How many parts the line above the hotbar has. */
     private static final int PARTS = 24;
 
+    /** So many pictures, one for every tick, show the bell swinging to both sides, or two hops of the house. */
+    static final int PICTURES = 20;
+
     /** One player who holds one of them; {@code gone} when they are there already and only the button is still down. */
     private static final class Holding {
         private final Keepsake thing;
         private final Hold hold;
         private boolean gone;
+
+        /** The picture of the thing in the hand, from 1 on, see {@code resourcepack/lowisko_returns.py}. */
+        private int picture = 1;
 
         private Holding(Keepsake thing, int now) {
             this.thing = thing;
@@ -100,6 +106,8 @@ final class Keepsakes implements Part, Listener {
         Holding held = holding.get(player.getUniqueId());
         if (held != null) {
             hold(player, journal, held);
+            held.picture = held.picture % PICTURES + 1;
+            lay(player, journal);
         }
     }
 
@@ -114,7 +122,7 @@ final class Keepsakes implements Part, Listener {
     private void lay(Player player, Journal journal) {
         for (Keepsake thing : Keepsake.values()) {
             thing.slot(journal).ifPresent(slot -> {
-                ItemStack item = item(thing, goal(player, thing), Travel.owned(journal));
+                ItemStack item = item(thing, goal(player, thing), Travel.owned(journal), picture(player, thing));
                 if (!item.equals(player.getInventory().getItem(slot))) {
                     player.getInventory().setItem(slot, item);
                 }
@@ -122,7 +130,13 @@ final class Keepsakes implements Part, Listener {
         }
     }
 
-    private ItemStack item(Keepsake thing, Travel.Stop goal, boolean travels) {
+    /** Which picture of a thing is to be seen: it moves only while its button is held, and 0 is the thing at rest. */
+    private int picture(Player player, Keepsake thing) {
+        Holding held = holding.get(player.getUniqueId());
+        return held == null || held.gone || held.thing != thing ? 0 : held.picture;
+    }
+
+    private ItemStack item(Keepsake thing, Travel.Stop goal, boolean travels, int picture) {
         boolean pack = game.getServer().isResourcePackRequired();
         boolean home = thing == Keepsake.HOME;
         // Nothing that does something by itself when it is used.
@@ -132,6 +146,11 @@ final class Keepsakes implements Part, Listener {
                     pack
                             ? new NamespacedKey("mchosting", home ? "lowisko/powrot_dom" : "lowisko/powrot_dzwon")
                             : NamespacedKey.minecraft(home ? "campfire" : "bell"));
+            if (picture > 0) {
+                var data = meta.getCustomModelDataComponent();
+                data.setFloats(List.of((float) picture));
+                meta.setCustomModelDataComponent(data);
+            }
             meta.customName(Texts.item(home ? "<#8fe9ff><b>Powrót do domu" : "<#ffc93c><b>Dzwon do " + goal.to()));
             List<Component> lore = new ArrayList<>(List.of(
                     Texts.item("<white>Przytrzymaj prawy przycisk."),
