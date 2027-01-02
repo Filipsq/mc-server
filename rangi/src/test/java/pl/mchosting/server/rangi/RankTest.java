@@ -40,6 +40,8 @@ class RankTest {
             assertEquals(rank.isTop(), rank.permissions().contains(Permissions.CLOSED_GAMES));
             assertEquals(rank.isTop(), rank.permissions().contains(Permissions.UWAGI_ADMIN));
             assertEquals(rank == Rank.WLASCICIEL, rank.permissions().contains(Permissions.FULL_RESET));
+            assertEquals(
+                    rank.isTop() || rank == Rank.MODERATOR, rank.permissions().contains(Permissions.CHAT_STAFF));
             if (rank != Rank.GRACZ) {
                 assertTrue(rank.hasTag());
             }

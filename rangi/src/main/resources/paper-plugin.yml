@@ -11,6 +11,9 @@ permissions:
   mchosting.rangi.fly:
     description: Latanie (/fly)
     default: op
+  mchosting.rangi.czat:
+    description: Pilnowanie czatu (/czat) i pisanie bez ograniczeń
+    default: op
   mchosting.rangi.wszystkie:
     description: Nadawanie wszystkich rang, także Admin i Właściciel
     default: op

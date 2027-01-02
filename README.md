@@ -84,6 +84,7 @@ Gracze: `/graj spleef`, `/graj tntrun`, `/opusc` (wyjście z kolejki albo z mecz
 - Kto może nadawać: konsola, operatorzy i Właściciel wszystkie rangi; Admin tylko rangi niższe niż Admin i tylko graczom poniżej Admina.
 - Uprawnienia: Właściciel i Admin mają komendy Minecrafta do prowadzenia serwera (`/gamemode`, `/tp`, `/kick`, `/ban`, `/pardon`, `/banlist`, `/time`, `/weather`, `/give`, `/clear`, `/effect`) oraz `/konto`, `/hubadmin`, `/lowyadmin`, `/minigryadmin` i budowanie w hubie. Właściciel, Admin i Architekt mają też pełny WorldEdit i WorldGuard (`worldedit.*`, `worldguard.*`, z omijaniem ochrony regionów). Architekt ma budowanie w hubie, `/lowyadmin` i `/minigryadmin`. `/fly` (latanie) mają Właściciel, Admin, Moderator, Opiekun i Architekt. Pozostałe rangi to tylko wyróżnienie.
 - Zapis: `plugins/MchostingRangi/rangi.txt` (zwykły tekst).
+- Czat pilnuje sam siebie (`ChatGuard`): nowy gracz pisze dopiero po minucie w grze, to samo zdanie od wielu graczy naraz przechodzi najwyżej dwa razy, świeże konta nie wysyłają linków, a przekleństwa zamieniają się w gwiazdki. `/czat` (Właściciel, Admin, Moderator, konsola): `wylacz` i `wlacz`, `wyczysc`, `boty` (wyrzuca na godzinę świeże konta, które pisały naraz to samo albo mają nicki z serii, np. bot1, bot2).
 - Rangi nie dają przewagi w grach. Jeśli dojdą rangi kupowane (VIP), mogą dawać tylko wygląd.
 
 ## Łowcy Okazów (dla obsługi)

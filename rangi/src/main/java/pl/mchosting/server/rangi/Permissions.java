@@ -13,6 +13,8 @@ final class Permissions {
     static final String ALL_RANKS = "mchosting.rangi.wszystkie";
     /** {@code /fly}. */
     static final String FLY = "mchosting.rangi.fly";
+    /** {@code /czat}, writing when the chat is closed and no limits on own messages. */
+    static final String CHAT_STAFF = "mchosting.rangi.czat";
 
     static final String CORE_ADMIN = "mchosting.core.admin";
     /** {@code /pelnyreset}: takes everybody's progress away, so nobody but Owners has it, not even operators. */
